@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RD - نظام الجدول الغذائي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        /* ===== TABS ===== */
+        .tabs-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #6b7280;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: linear-gradient(135deg, #3b82f6 0%, #f97316 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .logo-text {
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .logo-text span:first-child {
+            color: #fff;
+        }
+
+        .logo-text span:last-child {
+            color: #fbbf24;
+        }
+
+        /* ===== FORM STYLES ===== */
+        .form-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .form-title {
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 30px;
+            color: #1f2937;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-section {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .form-section h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        /* ===== CALCULATIONS ===== */
+        .calc-box {
+            background: linear-gradient(135deg, #f0f7ff 0%, #fef3f2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid #3b82f6;
+        }
+
+        .calc-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 16px;
+        }
+
+        .calc-item label {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .calc-item .value {
+            font-weight: bold;
+            color: #3b82f6;
+            font-size: 18px;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        /* ===== MEAL PLAN TABLE ===== */
+        .meal-plan-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .meal-plan-table thead {
+            background: linear-gradient(135deg, #3b82f6 0%, #f97316 100%);
+            color: white;
+        }
+
+        .meal-plan-table th {
+            padding: 15px;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .meal-plan-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .meal-plan-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .meal-time {
+            font-weight: 600;
+            color: #1f2937;
+            background: #f3f4f6;
+            border-radius: 5px;
+            padding: 5px 10px;
+            display: inline-block;
+        }
+
+        .meal-items {
+            color: #374151;
+            line-height: 1.8;
+        }
+
+        .calories {
+            font-weight: 600;
+            color: #f97316;
+            font-size: 16px;
+        }
+
+        /* ===== SUMMARY ===== */
+        .summary-box {
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0f7ff 100%);
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #10b981;
+            margin: 30px 0;
+        }
+
+        .summary-title {
+            font-size: 20px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            color: #065f46;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+            font-size: 16px;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-row label {
+            font-weight: 600;
+            color: #065f46;
+        }
+
+        .summary-row .value {
+            font-weight: bold;
+            color: #10b981;
+            font-size: 18px;
+        }
+
+        /* ===== PRINT ===== */
+        @media print {
+            .tabs, .btn, .form-group input:not([type="hidden"]), .form-group select {
+                display: none;
+            }
+
+            body {
+                background: white;
+            }
+
+            .meal-plan-table {
+                box-shadow: none;
+                border: 2px solid #333;
+            }
+
+            .meal-plan-table th {
+                background: #333 !important;
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .meal-plan-table {
+                font-size: 14px;
+            }
+
+            .meal-plan-table th,
+            .meal-plan-table td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="tabs-container">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="logo-text">
+                <span>R</span><span>D</span>
+            </div>
+            <p>نظام الجداول الغذائية المتقدم</p>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('advisor')">👨‍⚕️ فورم المستشار</button>
+            <button class="tab-btn" onclick="switchTab('client')">👤 فورم العميل</button>
+        </div>
+
+        <!-- ===== TAB 1: ADVISOR ===== -->
+        <div id="advisor" class="tab-content active">
+            <div class="form-container">
+                <h2 class="form-title">📋 فورم حساب احتياجات العميل</h2>
+                
+                <form id="advisorForm">
+                    <!-- معلومات العميل -->
+                    <div class="form-section">
+                        <h3>معلومات العميل</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>اسم العميل: *</label>
+                                <input type="text" id="clientName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>رقم الهاتف: *</label>
+                                <input type="tel" id="clientPhone" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>العمر: *</label>
+                                <input type="number" id="age" min="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>الجنس: *</label>
+                                <select id="gender" required onchange="calculateCalories()">
+                                    <option value="">اختر...</option>
+                                    <option value="ذكر">ذكر</option>
+                                    <option value="أنثى">أنثى</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- القياسات الجسدية -->
+                    <div class="form-section">
+                        <h3>القياسات الجسدية</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>الوزن الحالي (كجم): *</label>
+                                <input type="number" id="currentWeight" step="0.1" required onchange="calculateCalories()">
+                            </div>
+                            <div class="form-group">
+                                <label>الطول (سم): *</label>
+                                <input type="number" id="height" required onchange="calculateCalories()">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>الوزن المستهدف (كجم): *</label>
+                                <input type="number" id="targetWeight" step="0.1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>نسبة الدهون الجسدية (%): </label>
+                                <input type="number" id="bodyFat" step="0.1" placeholder="اختياري">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- مستوى النشاط -->
+                    <div class="form-section">
+                        <h3>مستوى النشاط</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>مستوى النشاط البدني: *</label>
+                                <select id="activityLevel" required onchange="calculateCalories()">
+                                    <option value="">اختر...</option>
+                                    <option value="1.2">مستقر (تمارين قليلة جداً)</option>
+                                    <option value="1.375">خفيف (1-3 أيام/أسبوع)</option>
+                                    <option value="1.55">متوسط (3-5 أيام/أسبوع)</option>
+                                    <option value="1.725">عالي (6-7 أيام/أسبوع)</option>
+                                    <option value="1.9">رياضي محترف</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>عدد أيام التمارين/الأسبوع: *</label>
+                                <input type="number" id="exerciseDays" min="0" max="7" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- الهدف والاحتياجات -->
+                    <div class="form-section">
+                        <h3>الهدف والاحتياجات</h3>
+                        
+                        <div class="form-group">
+                            <label>الهدف الرئيسي: *</label>
+                            <select id="goal" required>
+                                <option value="">اختر...</option>
+                                <option value="فقدان الوزن">فقدان الوزن</option>
+                                <option value="زيادة الوزن">زيادة الوزن</option>
+                                <option value="الحفاظ على الوزن">الحفاظ على الوزن</option>
+                                <option value="بناء العضلات">بناء العضلات</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>التفضيلات والقيود الغذائية: </label>
+                            <textarea id="preferences" rows="4" placeholder="مثال: لا يحب الأسماك، نباتي، حساس من اللاكتوز..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>الأمراض والحالات الصحية: </label>
+                            <textarea id="health" rows="4" placeholder="مثال: السكري، ضغط الدم، حساسية..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- حساب السعرات -->
+                    <div class="calc-box">
+                        <h3 style="margin-bottom: 20px;">📊 حساب السعرات الحرارية</h3>
+                        
+                        <div class="calc-item">
+                            <label>معدل الأيض الأساسي (BMR):</label>
+                            <span class="value" id="bmrValue">-</span>
+                        </div>
+                        
+                        <div class="calc-item">
+                            <label>احتياج السعرات اليومي (TDEE):</label>
+                            <span class="value" id="tdeeValue">-</span>
+                        </div>
+                        
+                        <div class="calc-item">
+                            <label>السعرات المقترحة للهدف:</label>
+                            <span class="value" id="suggestedValue">-</span>
+                        </div>
+
+                        <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 8px;">
+                            <p style="font-size: 14px; color: #6b7280;">
+                                <strong>طريقة الحساب:</strong> يستخدم النظام معادلة Mifflin-St Jeor لحساب معدل الأيض الأساسي، ثم يتم ضربه بمعامل النشاط للحصول على احتياج السعرات اليومي.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- توزيع المغذيات -->
+                    <div class="form-section">
+                        <h3>توزيع المغذيات</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>نسبة البروتين (%): *</label>
+                                <input type="number" id="proteinPercent" value="30" min="10" max="50" required>
+                            </div>
+                            <div class="form-group">
+                                <label>نسبة الدهون (%): *</label>
+                                <input type="number" id="fatPercent" value="30" min="10" max="50" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>نسبة الكربوهيدرات (%): *</label>
+                                <input type="number" id="carbPercent" value="40" min="20" max="70" required>
+                            </div>
+                        </div>
+
+                        <div id="macroCalc" style="margin-top: 15px; padding: 15px; background: #f9fafb; border-radius: 8px;"></div>
+                    </div>
+
+                    <button type="button" class="btn btn-primary" onclick="generateMealPlan()">
+                        ✅ إنشاء الجدول الغذائي
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ===== TAB 2: CLIENT ===== -->
+        <div id="client" class="tab-content">
+            <div class="form-container">
+                <h2 class="form-title">🍽️ الجدول الغذائي الخاص بك</h2>
+                
+                <div id="clientInfo" style="display: none;">
+                    <div class="summary-box">
+                        <div class="summary-title">📌 معلوماتك الشخصية</div>
+                        <div class="summary-row">
+                            <label>الاسم:</label>
+                            <span class="value" id="displayName">-</span>
+                        </div>
+                        <div class="summary-row">
+                            <label>العمر:</label>
+                            <span class="value" id="displayAge">-</span>
+                        </div>
+                        <div class="summary-row">
+                            <label>الجنس:</label>
+                            <span class="value" id="displayGender">-</span>
+                        </div>
+                        <div class="summary-row">
+                            <label>الوزن الحالي:</label>
+                            <span class="value" id="displayWeight">-</span>
+                        </div>
+                        <div class="summary-row">
+                            <label>الهدف:</label>
+                            <span class="value" id="displayGoal">-</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-box">
+                        <div class="summary-title">💪 احتياجاتك الغذائية</div>
+                        <div class="summary-row">
+                            <label>السعرات الحرارية اليومية:</label>
+                            <span class="value" id="displayCalories">-</span>
+                        </div>
+                        <div class="summary-row">
+                            <label>البروتين:</label>
+                            <span class="value" id="displayProtein">-</span>
+                        </div>
+                        <div class="summary-row">
+                            <label>الدهون:</label>
+                            <span class="value" id="displayFat">-</span>
+                        </div>
+                        <div class="summary-row">
+                            <label>الكربوهيدرات:</label>
+                            <span class="value" id="displayCarbs">-</span>
+                        </div>
+                    </div>
+
+                    <h3 style="margin: 30px 0 20px; color: #1f2937; font-size: 22px; text-align: center;">📅 جدولك الغذائي الأسبوعي</h3>
+
+                    <div id="mealPlanDisplay" style="margin-bottom: 30px;"></div>
+
+                    <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة الجدول</button>
+                </div>
+
+                <div id="noMealPlan" style="text-align: center; padding: 40px;">
+                    <p style="font-size: 18px; color: #6b7280;">
+                        🔄 جاري تحضير جدولك الغذائي...
+                        <br><br>
+                        سيظهر جدولك هنا بعد أن ينهي المستشار حسابات احتياجاتك
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== الدوال الأساسية =====
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // حساب معدل الأيض الأساسي
+        function calculateBMR() {
+            const weight = parseFloat(document.getElementById('currentWeight').value) || 0;
+            const height = parseFloat(document.getElementById('height').value) || 0;
+            const age = parseFloat(document.getElementById('age').value) || 0;
+            const gender = document.getElementById('gender').value;
+
+            if (!weight || !height || !age || !gender) {
+                document.getElementById('bmrValue').textContent = '-';
+                return 0;
+            }
+
+            let bmr;
+            if (gender === 'ذكر') {
+                bmr = 88.362 + (13.397 * weight) + (4.799 * height) - (5.677 * age);
+            } else {
+                bmr = 447.593 + (9.247 * weight) + (3.098 * height) - (4.330 * age);
+            }
+
+            document.getElementById('bmrValue').textContent = Math.round(bmr) + ' سعرة';
+            return bmr;
+        }
+
+        // حساب احتياج السعرات
+        function calculateCalories() {
+            const bmr = calculateBMR();
+            const activityLevel = parseFloat(document.getElementById('activityLevel').value) || 1.2;
+            const tdee = bmr * activityLevel;
+
+            document.getElementById('tdeeValue').textContent = Math.round(tdee) + ' سعرة';
+
+            // حساب السعرات حسب الهدف
+            const goal = document.getElementById('goal').value;
+            let suggested = tdee;
+
+            if (goal === 'فقدان الوزن') {
+                suggested = tdee * 0.85; // نقص 15%
+            } else if (goal === 'زيادة الوزن') {
+                suggested = tdee * 1.15; // زيادة 15%
+            } else if (goal === 'بناء العضلات') {
+                suggested = tdee * 1.10; // زيادة 10%
+            }
+
+            document.getElementById('suggestedValue').textContent = Math.round(suggested) + ' سعرة';
+
+            // حساب المغذيات
+            const protein = parseFloat(document.getElementById('proteinPercent').value) / 100;
+            const fat = parseFloat(document.getElementById('fatPercent').value) / 100;
+            const carbs = parseFloat(document.getElementById('carbPercent').value) / 100;
+
+            const proteinCals = suggested * protein;
+            const fatCals = suggested * fat;
+            const carbsCals = suggested * carbs;
+
+            const proteinGrams = Math.round(proteinCals / 4);
+            const fatGrams = Math.round(fatCals / 9);
+            const carbsGrams = Math.round(carbsCals / 4);
+
+            const macroCalc = document.getElementById('macroCalc');
+            macroCalc.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                    <div style="text-align: center; padding: 10px; background: white; border-radius: 5px;">
+                        <p style="color: #6b7280; font-size: 12px;">البروتين</p>
+                        <p style="font-size: 20px; font-weight: bold; color: #f97316;">${proteinGrams}g</p>
+                        <p style="color: #6b7280; font-size: 12px;">${Math.round(proteinCals)} سعرة</p>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: white; border-radius: 5px;">
+                        <p style="color: #6b7280; font-size: 12px;">الدهون</p>
+                        <p style="font-size: 20px; font-weight: bold; color: #10b981;">${fatGrams}g</p>
+                        <p style="color: #6b7280; font-size: 12px;">${Math.round(fatCals)} سعرة</p>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: white; border-radius: 5px;">
+                        <p style="color: #6b7280; font-size: 12px;">الكربوهيدرات</p>
+                        <p style="font-size: 20px; font-weight: bold; color: #3b82f6;">${carbsGrams}g</p>
+                        <p style="color: #6b7280; font-size: 12px;">${Math.round(carbsCals)} سعرة</p>
+                    </div>
+                </div>
+            `;
+
+            return { suggested, proteinGrams, fatGrams, carbsGrams };
+        }
+
+        // الجدول الغذائي
+        const meals = {
+            'الإفطار': [
+                { name: 'بيضتان مسلوق + توست القمح + تمر', cals: 350, protein: 15, fat: 10, carbs: 45 },
+                { name: 'شوفان + حليب + عسل + موز', cals: 380, protein: 12, fat: 8, carbs: 58 },
+                { name: 'فطائر القمح + زبدة الفول السوداني + برتقال', cals: 420, protein: 14, fat: 12, carbs: 55 },
+                { name: 'لبن يوناني + جرانولا + فراولة', cals: 300, protein: 18, fat: 6, carbs: 40 }
+            ],
+            'وجبة خفيفة الصباح': [
+                { name: 'تفاحة + حفنة لوز', cals: 180, protein: 6, fat: 8, carbs: 22 },
+                { name: 'زبادي + عسل', cals: 150, protein: 8, fat: 3, carbs: 22 },
+                { name: 'موز + ملعقة زبدة فول سوداني', cals: 200, protein: 8, fat: 8, carbs: 25 },
+                { name: 'جبن + تفاح', cals: 160, protein: 10, fat: 7, carbs: 15 }
+            ],
+            'الغداء': [
+                { name: 'صدر دجاج مشوي + أرز بني + سلطة خضراء', cals: 550, protein: 45, fat: 12, carbs: 60 },
+                { name: 'شريحة لحم مشوية + بطاطا حلوة + بروكلي', cals: 580, protein: 42, fat: 18, carbs: 58 },
+                { name: 'سمك مشوي + معكرونة القمح + طماطم وخيار', cals: 520, protein: 40, fat: 14, carbs: 55 },
+                { name: 'دجاج مسلوق + عدس مطهو + جزر وبصل', cals: 490, protein: 38, fat: 10, carbs: 60 }
+            ],
+            'وجبة خفيفة بعد الظهر': [
+                { name: 'بروتين شيك + موز', cals: 200, protein: 25, fat: 3, carbs: 20 },
+                { name: 'تمر + لبن منخفض الدسم', cals: 180, protein: 12, fat: 2, carbs: 28 },
+                { name: 'حمص + خبز عربي', cals: 220, protein: 10, fat: 6, carbs: 35 },
+                { name: 'بروتين باور + عسل', cals: 190, protein: 22, fat: 4, carbs: 18 }
+            ],
+            'العشاء': [
+                { name: 'دجاج مسلوق + أرز أبيض + خضار مطهو', cals: 480, protein: 38, fat: 10, carbs: 55 },
+                { name: 'تونة معلبة + ساندوتش قمح + سلطة', cals: 420, protein: 35, fat: 12, carbs: 48 },
+                { name: 'لحم مفروم قليل الدهن + أرز + بصل وطماطم', cals: 520, protein: 40, fat: 16, carbs: 58 },
+                { name: 'سمك مشوي + بطاطا + جزر', cals: 460, protein: 38, fat: 12, carbs: 50 }
+            ]
+        };
+
+        function generateMealPlan() {
+            const macro = calculateCalories();
+            const clientName = document.getElementById('clientName').value;
+            const clientPhone = document.getElementById('clientPhone').value;
+            const age = document.getElementById('age').value;
+            const gender = document.getElementById('gender').value;
+            const weight = document.getElementById('currentWeight').value;
+            const goal = document.getElementById('goal').value;
+
+            if (!clientName || !age || !gender || !weight || !goal) {
+                alert('من فضلك ملأ جميع الحقول المطلوبة');
+                return;
+            }
+
+            // حفظ البيانات
+            localStorage.setItem('mealPlan', JSON.stringify({
+                clientName, clientPhone, age, gender, weight, goal,
+                calories: Math.round(macro.suggested),
+                protein: macro.proteinGrams,
+                fat: macro.fatGrams,
+                carbs: macro.carbsGrams,
+                meals: generateWeeklyPlan()
+            }));
+
+            // عرض في فورم العميل
+            displayMealPlan();
+
+            // الذهاب لفورم العميل
+            switchTab('client');
+        }
+
+        function generateWeeklyPlan() {
+            const plan = {};
+            for (let day = 1; day <= 7; day++) {
+                plan[`اليوم ${day}`] = {};
+                for (let mealType in meals) {
+                    const randomMeal = meals[mealType][Math.floor(Math.random() * meals[mealType].length)];
+                    plan[`اليوم ${day}`][mealType] = randomMeal;
+                }
+            }
+            return plan;
+        }
+
+        function displayMealPlan() {
+            const data = JSON.parse(localStorage.getItem('mealPlan'));
+            if (!data) {
+                alert('لم يتم إنشاء جدول غذائي بعد');
+                return;
+            }
+
+            // عرض المعلومات الشخصية
+            document.getElementById('clientInfo').style.display = 'block';
+            document.getElementById('noMealPlan').style.display = 'none';
+
+            document.getElementById('displayName').textContent = data.clientName;
+            document.getElementById('displayAge').textContent = data.age + ' سنة';
+            document.getElementById('displayGender').textContent = data.gender;
+            document.getElementById('displayWeight').textContent = data.weight + ' كجم';
+            document.getElementById('displayGoal').textContent = data.goal;
+
+            document.getElementById('displayCalories').textContent = data.calories + ' سعرة';
+            document.getElementById('displayProtein').textContent = data.protein + 'g';
+            document.getElementById('displayFat').textContent = data.fat + 'g';
+            document.getElementById('displayCarbs').textContent = data.carbs + 'g';
+
+            // إنشاء الجداول
+            let mealPlanHTML = '';
+            for (let day in data.meals) {
+                mealPlanHTML += `
+                    <div style="margin-bottom: 30px; page-break-inside: avoid;">
+                        <h4 style="background: linear-gradient(135deg, #3b82f6 0%, #f97316 100%); color: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                            ${day}
+                        </h4>
+                        <table class="meal-plan-table">
+                            <thead>
+                                <tr>
+                                    <th>الوجبة</th>
+                                    <th>الطعام</th>
+                                    <th>السعرات</th>
+                                    <th>البروتين</th>
+                                    <th>الدهون</th>
+                                    <th>الكربوهيدرات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                let dayTotal = { cals: 0, protein: 0, fat: 0, carbs: 0 };
+                for (let mealType in data.meals[day]) {
+                    const meal = data.meals[day][mealType];
+                    mealPlanHTML += `
+                        <tr>
+                            <td><span class="meal-time">${mealType}</span></td>
+                            <td class="meal-items">${meal.name}</td>
+                            <td class="calories">${meal.cals}</td>
+                            <td>${meal.protein}g</td>
+                            <td>${meal.fat}g</td>
+                            <td>${meal.carbs}g</td>
+                        </tr>
+                    `;
+                    dayTotal.cals += meal.cals;
+                    dayTotal.protein += meal.protein;
+                    dayTotal.fat += meal.fat;
+                    dayTotal.carbs += meal.carbs;
+                }
+
+                mealPlanHTML += `
+                            </tbody>
+                        </table>
+                        <div style="background: #f0f7ff; padding: 15px; border-radius: 8px; margin-top: 10px; text-align: right;">
+                            <strong>إجمالي اليوم:</strong> 
+                            <span style="color: #f97316; font-weight: bold; margin-left: 20px;">${dayTotal.cals} سعرة</span>
+                            <span style="color: #10b981; margin-left: 20px;">بروتين: ${dayTotal.protein}g</span>
+                            <span style="color: #3b82f6; margin-left: 20px;">كربوهيدرات: ${dayTotal.carbs}g</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('mealPlanDisplay').innerHTML = mealPlanHTML;
+        }
+
+        // تحميل الجدول عند فتح التاب
+        document.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('mealPlan');
+            if (saved) {
+                displayMealPlan();
+            }
+        });
+    </script>
+</body>
+</html>
